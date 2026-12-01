@@ -255,7 +255,7 @@ static void UpdateWeight(register AHUFF *t, register short a)
   const short ROOT = 1;
 
   for (; a != ROOT; a = tree[a].up) {
-    register long weightA = tree[a].weight;
+    register int64_t weightA = tree[a].weight;
     register short b = (short)(a - 1);
     /* This if statement prevents sibling rule violations */
     assert(tree[b].weight >= weightA);
@@ -287,7 +287,7 @@ static void UpdateWeight(register AHUFF *t, register short a)
 
 /* Recursively sets the parent weight equal to the sum of the two chilren's
  * weights. */
-static long init_weight(AHUFF *t, int a)
+static int64_t init_weight(AHUFF *t, int a)
 {
   register nodeType *tree = t->tree;
   if (tree[a].code < 0) {

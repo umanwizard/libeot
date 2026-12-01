@@ -1,6 +1,8 @@
 /****************************************************************************************/
 /*                                      AHUFF.H */
 /****************************************************************************************/
+#include <stdint.h>
+
 #include "BITIO.H"
 #include "MTXMEM.H"
 
@@ -16,7 +18,7 @@ typedef struct {
   short left;
   short right;
   short code; /* < 0 for internal node, == code otherwise */
-  long weight;
+  int64_t weight;
 } nodeType;
 
 typedef struct {

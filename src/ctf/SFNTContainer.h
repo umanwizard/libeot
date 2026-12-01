@@ -30,6 +30,7 @@ struct SFNTContainer {
 enum EOTError constructContainer(struct SFNTContainer **out);
 enum EOTError reserveTables(struct SFNTContainer *ctr, unsigned num);
 void freeContainer(struct SFNTContainer *ctr);
+/* Takes a slot that reserveTables made, so the tables array never moves. */
 enum EOTError addTable(struct SFNTContainer *ctr, const char *tag,
                        struct SFNTTable **newTableOut);
 enum EOTError loadTableFromStream(struct SFNTTable *tbl, struct Stream *s);

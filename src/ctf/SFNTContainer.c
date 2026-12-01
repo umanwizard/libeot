@@ -214,11 +214,8 @@ CLEANUP:
 enum EOTError addTable(struct SFNTContainer *ctr, const char *tag,
                        struct SFNTTable **newTableOut)
 {
-  if (ctr->numTables == ctr->_numTablesReserved) {
-    enum EOTError err = reserveTables(ctr, ctr->numTables * 2);
-    if (err != EOT_SUCCESS) {
-      return err;
-    }
+  if (ctr->numTables >= ctr->_numTablesReserved) {
+    return EOT_LOGIC_ERROR;
   }
   struct SFNTTable *tbl = &ctr->tables[ctr->numTables++];
   for (unsigned i = 0; i < 4; ++i) {

@@ -6,6 +6,7 @@
 #include "SFNTContainer.h"
 
 #include <libeot/libeot.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -142,22 +143,29 @@ unsigned _getTableDirectorySize(struct SFNTContainer *ctr)
   return 16 * ctr->numTables;
 }
 
-unsigned _getRequiredSize(struct SFNTContainer *ctr)
+bool _getRequiredSize(struct SFNTContainer *ctr, unsigned *size)
 {
-  unsigned ret = 12; /* for offset table */
+  uint64_t ret = 12; /* for offset table */
   ret += _getTableDirectorySize(ctr);
   for (unsigned i = 0; i < ctr->numTables; ++i) {
     struct SFNTTable *tbl = &ctr->tables[i];
-    ret += ((tbl->bufSize + 3) / 4) * 4; /* pads out to 4-byte boundary */
+    ret += (((uint64_t)tbl->bufSize + 3) / 4) * 4; /* pads out to 4-byte boundary */
   }
-  return ret;
+  if (ret > UINT_MAX) {
+    return false;
+  }
+  *size = (unsigned)ret;
+  return true;
 }
 
 enum EOTError dumpContainer(struct SFNTContainer *ctr, uint8_t **outBuf,
                             unsigned *outSize)
 {
   struct Stream s = constructStream(NULL, 0);
-  unsigned requiredSize = _getRequiredSize(ctr);
+  unsigned requiredSize;
+  if (!_getRequiredSize(ctr, &requiredSize)) {
+    return EOT_CORRUPT_FILE;
+  }
   enum StreamResult sResult = reserve(&s, requiredSize);
   if (sResult != EOT_STREAM_OK) {
     return EOT_CANT_ALLOCATE_MEMORY;
